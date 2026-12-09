@@ -2,12 +2,11 @@
 // Install: double-click install.command in this repo.
 // Backend: ~/Library/Application Support/STUDYTERM/netpause/bin/netpause.py · config: …/netpause/config.json
 //
-//   BUTTON  ❚❚ PAUSE ALL → freezes every matching process (SIGSTOP, nothing is killed), holds idle launchd jobs,
-//           writes the pause flag your own scripts can check
-//           ▶ RESUME    → thaws them mid-transfer, reloads the jobs, removes the flag
-//   While paused the big clock shows how long the pause has run.
+//   One button. PAUSE INTERNET → freezes your listed downloads/uploads (SIGSTOP, nothing is killed), holds idle
+//   launchd jobs and writes a flag your own scripts can check. RESUME → everything carries on where it stopped.
+//   The line under the button says what's happening in plain words.
 //
-// Default spot: top 740, right 40, 230 × 160. Move it with WIDGET//CTL (⌃⌥⌘S).
+// Default spot: top 740, right 40, 230 × 138. Move it with WIDGET//CTL (⌃⌥⌘S).
 // Hidden while ~/Library/Application Support/STUDYTERM/hidden exists (⌃⌥⌘W toggles it).
 
 import { run } from "uebersicht";
@@ -129,7 +128,6 @@ export const updateState = (ev, prev) => {
 };
 
 const pad = (n) => String(n).padStart(2, "0");
-const clock = (s) => `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(Math.floor(s % 60))}`;
 const BIN = "0110100101110011 1000110101001011 0011101011000101 1101001010010110 0101110100101101 1010011101010010 0110101100101011 1001010111010010 0101101001110101 1100101011010010 0011010110101101";
 
 const Bracket = ({ pos, color }) => {
@@ -143,18 +141,6 @@ const Bracket = ({ pos, color }) => {
   return <div style={{ ...s, ...p }} />;
 };
 
-const Btn = ({ label, onClick, color, dim, hot }) => (
-  <div onClick={dim ? undefined : onClick} style={{
-    flex: 1, textAlign: "center", padding: "8px 0", fontSize: 12, letterSpacing: 2, fontWeight: 700,
-    cursor: dim ? "default" : "pointer", userSelect: "none",
-    color: dim ? W_RGBA(DIM, 0.45) : color,
-    border: `1px solid ${dim ? W_RGBA(C, 0.10) : color + "88"}`,
-    background: hot ? color + "22" : W_INSET(),
-    boxShadow: dim ? "none" : `0 0 8px ${color}33, inset 0 0 8px ${color}1a`,
-    textShadow: dim ? "none" : `0 0 6px ${color}`,
-  }}>{label}</div>
-);
-
 export const render = ({ output, busy }, dispatch) => {
   if (/^HIDDEN/.test(output || "")) return <div />;
   const W_L = W_LOAD(output);
@@ -163,56 +149,42 @@ export const render = ({ output, busy }, dispatch) => {
   try { s = JSON.parse(((/NP:(.*)/.exec(output) || [])[1]) || "{}"); } catch (e) { s = { error: "bad status" }; }
   const paused = !!s.paused;
   const col = paused ? AMBER : C;
-  const secs = paused && s.since ? Math.max(0, Date.now() / 1000 - s.since) : 0;
+  const mins = paused && s.since ? Math.floor(Math.max(0, Date.now() / 1000 - s.since) / 60) : 0;
   const isBusy = busy && Date.now() - busy < 1500;
-  const flash = s.error || s.msg || "";
-
   const onClick = () => {
     if (isBusy) return;
     dispatch({ type: "BUSY" });
     run(`${PY} ${paused ? "resume" : "pause"}`);
   };
-
-  const left = paused
-    ? `▸ ${s.frozen || 0} FROZEN`
-    : s.active ? `▸ ${s.active} TRANSFER${s.active === 1 ? "" : "S"} LIVE` : "▸ IDLE";
-  const right = paused ? `JOBS HELD ${s.held || 0}` : `JOBS ${s.jobs || 0}`;
+  const line = s.error ? "Not set up yet: run install.command"
+    : isBusy ? (paused ? "Starting everything again…" : "Pausing…")
+    : paused ? `Paused ${mins >= 60 ? Math.floor(mins / 60) + " h " + pad(mins % 60) : mins + " min"}`
+    : "Running · click before you game";
+  const line2 = paused && !isBusy && !s.error ? "Nothing of ours is online" : "";
 
   return (
     <div className={"wctl-" + T.name + (T.glow ? "" : " wctl-noglow")} style={{
-      width: 230, padding: "16px 18px 12px", overflow: "hidden",
-      boxSizing: "border-box", height: 160,
+      width: 230, padding: "14px 16px 12px", overflow: "hidden",
+      boxSizing: "border-box", height: 138,
       ...W_PANEL(col),
     }}>
-      <style>{`@keyframes npblink{0%,55%{opacity:1}56%,100%{opacity:.25}}`}</style>
+      <style>{`@keyframes npblink{0%,55%{opacity:1}56%,100%{opacity:.35}}`}</style>
       <style>{W_CSS}</style>
       {T.bin && <div style={{ position: "absolute", inset: 0, fontSize: 8, lineHeight: "10px", letterSpacing: 2, color: C, opacity: 0.06, wordBreak: "break-all", pointerEvents: "none" }}>{BIN}{BIN}</div>}
       {T.brackets && ["tl", "tr", "bl", "br"].map((p) => <Bracket key={p} pos={p} color={col} />)}
 
-      <div style={{ position: "relative", display: "flex", justifyContent: "space-between", fontSize: 9, letterSpacing: 2 }}>
-        <span style={{ color: C, textShadow: `0 0 6px ${C}` }}>NET//PAUSE</span>
-        <span style={{ color: col, animation: paused ? "npblink 1.2s steps(1) infinite" : "none" }}>
-          {paused ? "❚❚ PAUSED" : "● ONLINE"}
-        </span>
-      </div>
+      <div style={{ position: "relative", fontSize: 9, letterSpacing: 2, color: C, textShadow: `0 0 6px ${C}`, marginBottom: 10 }}>NET//PAUSE</div>
 
-      <div style={{
-        position: "relative", fontSize: paused ? 34 : 30, fontWeight: 600, textAlign: "center", margin: "8px 0 4px",
-        letterSpacing: paused ? 1 : 6, fontVariantNumeric: "tabular-nums", height: 40, lineHeight: "40px",
-        color: col, textShadow: `0 0 12px ${col}aa`,
-      }}>{paused ? clock(secs) : "ONLINE"}</div>
+      <div onClick={s.error ? undefined : onClick} style={{
+        position: "relative", textAlign: "center", padding: "13px 0", fontSize: 13, letterSpacing: 2, fontWeight: 700, whiteSpace: "nowrap",
+        cursor: s.error ? "default" : "pointer", userSelect: "none", color: col,
+        border: `1px solid ${col}aa`, background: paused ? col + "22" : W_INSET(),
+        boxShadow: `0 0 10px ${col}44, inset 0 0 10px ${col}22`, textShadow: `0 0 8px ${col}`,
+        animation: paused && !isBusy ? "npblink 1.6s steps(1) infinite" : "none",
+      }}>{isBusy ? "· · ·" : paused ? "▶  RESUME" : "❚❚  PAUSE INTERNET"}</div>
 
-      <div style={{ position: "relative", display: "flex", justifyContent: "space-between", fontSize: 9, letterSpacing: 1.5, marginBottom: 10 }}>
-        <span style={{ color: paused ? AMBER : BLUE }}>{left}</span>
-        <span style={{ color: DIM }}>{right}</span>
-      </div>
-
-      <div style={{ position: "relative", display: "flex" }}>
-        <Btn label={isBusy ? "· · ·" : paused ? "▶ RESUME" : "❚❚ PAUSE ALL"} color={paused ? C : AMBER} onClick={onClick} hot={paused} dim={!!s.error && !paused} />
-      </div>
-
-      <div style={{ position: "relative", fontSize: 8.5, letterSpacing: 1, marginTop: 8, minHeight: 11, textAlign: "center",
-        color: s.error ? RED : C, opacity: flash ? 0.9 : 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{flash || "·"}</div>
+      <div style={{ position: "relative", fontSize: 9, letterSpacing: 0.5, marginTop: 10, textAlign: "center",
+        color: s.error ? RED : paused ? AMBER : DIM, lineHeight: "13px" }}>{line}{line2 && <div style={{ color: DIM }}>{line2}</div>}</div>
     </div>
   );
 };
