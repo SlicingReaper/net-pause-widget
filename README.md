@@ -6,14 +6,14 @@ Your Mac is downloading videos, syncing a backup and running an upload bot, and 
 
 | File | What |
 |:--|:--|
-| `netpause.jsx` | The widget (230 × 138; refreshes every 2 s) |
+| `netpause.jsx` | The widget (230 × 82; refreshes every 2 s) |
 | `netpause.py` | Backend: pause, resume, status. Python stdlib only |
 
 ## Use it
 
 One button.
 
-- **❚❚ PAUSE INTERNET** before you game or stream. The widget turns amber, the button blinks, and the line underneath says how long it's been paused.
+- **❚❚ PAUSE INTERNET** before you game or stream. The widget turns amber, the button blinks, and the corner says how long it has been paused.
 - **▶ RESUME** when you're done. Everything carries on where it stopped.
 
 ## What a pause does
