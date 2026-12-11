@@ -1,5 +1,7 @@
 # ⏸️ NET//PAUSE — one-click pause for background transfers
 
+**▶ [Play / try it live in your browser](https://slicingreaper.github.io/widgets/?w=netpause)**: the real widget code, no install.
+
 ![macOS](https://img.shields.io/badge/macOS-Übersicht-3ef0ff?style=flat-square&logo=apple&logoColor=white&labelColor=040914) ![Vibecoded](https://img.shields.io/badge/vibecoded-with%20Claude-ff5ad9?style=flat-square&labelColor=040914)
 
 Your Mac is downloading videos, syncing a backup and running an upload bot, and your game sits at 1,000 ms ping. **One click freezes all of it. One click brings it back**, mid-transfer, with nothing lost.
