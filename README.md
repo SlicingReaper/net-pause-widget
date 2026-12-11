@@ -1,6 +1,6 @@
 # ⏸️ NET//PAUSE — one-click pause for background transfers
 
-**▶ [Play / try it live in your browser](https://slicingreaper.github.io/widgets/?w=netpause)**: the real widget code, no install.
+**▶ [Play / try it live in your browser](https://aguashah.github.io/widgets/?w=netpause)**: the real widget code, no install.
 
 ![macOS](https://img.shields.io/badge/macOS-Übersicht-3ef0ff?style=flat-square&logo=apple&logoColor=white&labelColor=040914) ![Vibecoded](https://img.shields.io/badge/vibecoded-with%20Claude-ff5ad9?style=flat-square&labelColor=040914)
 
@@ -67,8 +67,8 @@ From a terminal: `python3 ~/Library/"Application Support"/STUDYTERM/netpause/bin
 
 ## 🎨 Look and position
 
-Out of the box it sits in its default spot in the cyan terminal theme. Install [**WIDGET//CTL**](https://github.com/SlicingReaper/widgetctl) to drag it anywhere on a grid and pick from 16 colour schemes × 8 styles, and to get `⌃⌥⌘W`, which hides all widgets at once.
+Out of the box it sits in its default spot in the cyan terminal theme. Install [**WIDGET//CTL**](https://github.com/aguashah/widgetctl) to drag it anywhere on a grid and pick from 16 colour schemes × 8 styles, and to get `⌃⌥⌘W`, which hides all widgets at once.
 
 ## 🧩 Part of a collection
 
-One of the retro-terminal desktop widgets in [**vibecoded**](https://github.com/SlicingReaper/vibecoded). They share one look, one theme engine and one show/hide hotkey. Each works on its own; together they make a desktop dashboard.
+One of the retro-terminal desktop widgets in [**vibecoded**](https://github.com/aguashah/vibecoded). They share one look, one theme engine and one show/hide hotkey. Each works on its own; together they make a desktop dashboard.
